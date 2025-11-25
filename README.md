@@ -21,9 +21,9 @@ Details:
 
 
 
-## Erweiterte Aufgabe
+## Erweiterte Aufgabenstellung
 
-er Formelparser soll noch mächtiger werden. Es sollen weitere Operationen ermöglicht und weitere Operationszeichen erlaubt werden. 
+Der Formelparser soll noch mächtiger werden. Es sollen weitere Operationen ermöglicht und weitere Operationszeichen erlaubt werden. 
 
 
 Es gibt weitere Operationszeichen, welche auch erkannt werden sollen: 
@@ -35,7 +35,7 @@ Es gibt weitere Operationen, die einen sehr ähnlichen Aufbau haben und damit le
 Wie müsste das Programm erweitert werden, wenn auch die Faktultät (!) unterstützt werden soll?
 
 
-
+Das angehängte Projekt beinhaltet meine Lösung für die erweiterte Aufgabenstellung
 
 # Mermaid UML
 
