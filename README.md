@@ -40,7 +40,7 @@ Wie müsste das Programm erweitert werden, wenn auch die Faktultät (!) unterst�
 # Mermaid UML
 
 
-```
+```mermaid
 classDiagram
 %% ===========================
 %% ========= AST =============
