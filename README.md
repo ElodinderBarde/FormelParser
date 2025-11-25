@@ -1,8 +1,339 @@
+Dieses Projekt ist aus folgender Aufgabe entstanden:
+
+
+# Aufgabenstellung
+
+
+
+Erstelle ein Programm, welches eine Formel berechnet und das Resultat anzeigt. 
+
+Details: 
+
+
+- Erlaubte Zeichen: Positive und negative Fliesspunktzahlen, Grundrechenarten, Klammern
+- Optional: Prüfe die Eingabe
+- Beispiele: 
+  > 2+397*4
+  > 3.45/1.5+2
+  > 5-7*-(31+134)
+  > 
+  > optional:   5*-(3-12)-15+(-(2+3)*(6-2)+12) 
+
+
+
+## Erweiterte Aufgabe
+
+er Formelparser soll noch mächtiger werden. Es sollen weitere Operationen ermöglicht und weitere Operationszeichen erlaubt werden. 
+
+
+Es gibt weitere Operationszeichen, welche auch erkannt werden sollen: 
+- Multiplikation: ∙,∗,×
+- Division: /, ÷, :
+
+Es gibt weitere Operationen, die einen sehr ähnlichen Aufbau haben und damit leicht integriert werden können: Potenzieren (^) und Modulo (%). 
+
+Wie müsste das Programm erweitert werden, wenn auch die Faktultät (!) unterstützt werden soll?
+
+
+
+
+# Mermaid UML
+
+
+```
+classDiagram
+%% ===========================
+%% ========= AST =============
+%% ===========================
+
+    %% Base Node
+    class Node {
+        <<abstract>>
+        +Evaluate(history)
+        +IsNumber() bool
+        +IsOperator() bool
+        +ToString() wstring
+    }
+
+    class NumberNode {
+        -double m_value
+        +Evaluate(history)
+        +GetValue() double
+    }
+
+    class OperatorNode {
+        -wchar_t m_symbol
+        -Node* m_left
+        -Node* m_right
+        +Evaluate(history)
+        +GetOperator()
+        +GetLeft()
+        +GetRight()
+    }
+
+    class EvaluationHistory {
+        -vector<wstring> m_entries
+        +AddEntryToHistory(entry)
+        +GetEntries()
+    }
+
+    class Result {
+        -double m_value
+        -EvaluationHistory m_history
+        +GetValue()
+        +GetHistory()
+        +FormatScientific(value)
+    }
+
+    class MathEngine {
+        +Evaluate(root, withHistory) Result
+    }
+
+    class Visualizer {
+        +ToAsciiTree(root) wstring
+        +DisplayAst(root)
+    }
+
+    Node <|-- NumberNode
+    Node <|-- OperatorNode
+    OperatorNode --> Node : left/right
+    NumberNode --> Node
+    MathEngine --> Node
+    MathEngine --> Result
+    Result --> EvaluationHistory
+    Node --> EvaluationHistory : Evaluate()
+
+%% ===========================
+%% ======== PARSER ===========
+%% ===========================
+
+    class Token {
+        +TokenType m_type
+        +wstring m_value
+    }
+
+    class TokenType {
+        <<enumeration>>
+        Number
+        UnaryOperator
+        BinaryOperator
+        LeftParen
+        RightParen
+        PostfixOperator
+        EndOfFile
+    }
+
+    class Tokenizer {
+        +Tokenize(input) vector<Token>
+        -ParseNumber()
+        -IsDigit()
+        -IsOperator()
+    }
+
+    class Parser {
+        -vector<Token> m_tokens
+        -size_t m_position
+        +Parse(tokens) Node*
+        -ParseExpression()
+        -ParseTerm()
+        -ParseExponent()
+        -ParseFactor()
+        -ParseFakultaet()
+    }
+
+    class NodeFactory {
+        +CreateNumber(value) Node*
+        +CreateOperator(symbol,left,right) Node*
+    }
+
+    Tokenizer --> Token
+    Parser --> Token
+    Parser --> NodeFactory
+    Parser --> Node
+
+%% ===========================
+%% ======== MANAGER ==========
+%% ===========================
+
+    class CalculationResult {
+        +bool ok
+        +wstring errorMessage
+        +Result result
+        +Node* root
+    }
+
+    class CalculatorAPI {
+        +ProcessInput(str) CalculationResult
+        +NarrowToWide(str)
+    }
+
+    class InputManager {
+        +GetInput() wstring
+    }
+
+    class OutputManager {
+        +DisplayResult(result)
+        +DisplayHistory(history)
+        +FormatResult(result) wstring
+    }
+
+    CalculatorAPI --> Tokenizer
+    CalculatorAPI --> Parser
+    CalculatorAPI --> MathEngine
+    CalculatorAPI --> CalculationResult
+    CalculatorAPI --> Node
+    OutputManager --> Result
+    OutputManager --> EvaluationHistory
+
+%% ===========================
+%% ======== EXCEPTION ========
+%% ===========================
+
+    class wexception {
+        -wstring wmsg
+        -string utf8msg
+        +wwhat()
+        +what()
+    }
+
+    class wstring_runtime_error {
+        -wstring wmsg
+        +wwhat()
+    }
+
+    class Exceptionhandler {
+        +ProcessInput(wstring) wstring
+    }
+
+    Tokenizer --> wstring_runtime_error
+    CalculatorAPI --> wexception
+    Exceptionhandler --> Tokenizer
+    Exceptionhandler --> Parser
+    Exceptionhandler --> MathEngine
+    Exceptionhandler --> OutputManager
+
+%% ===========================
+%% ========== UI =============
+%% ===========================
+
+    class UiLayout {
+        +Rect inputBox
+        +Rect menuRect
+        +Rect historyRect
+        +Rect treeRect
+        +Rect solutionRect
+    }
+
+    class UiConfig {
+        +UiLayout layout
+        +Settings settings
+    }
+
+    class Rect {
+        +x,y,width,height
+    }
+
+    class Settings {
+        +borders : bool
+        +textColor
+        +borderColor
+    }
+
+    class UiState {
+        +MenuPage currentPage
+        +InputMode inputMode
+        +bool running
+        +SwitchInputMode()
+    }
+
+    class MenuPage {
+        <<enumeration>>
+        Welcome
+        Calculator
+        Settings
+        Exit
+    }
+
+    class InputMode {
+        <<enumeration>>
+        MenuSelect
+        EnterFormula
+    }
+
+    class DirtyFlags {
+        +header
+        +menu
+        +history
+        +tree
+        +solution
+        +full
+        +Initialize()
+        +Reset()
+    }
+
+    class UiFrameState {
+        +wstring headerText
+        +wstring menuText
+        +wstring historyText
+        +wstring treeText
+        +wstring solutionText
+        +DirtyFlags dirty
+    }
+
+    class InputHandler {
+        +ReadKey()
+        +ReadNavigationKey()
+        +ReadLineBlocking()
+        +NormalizeOperators(str)
+    }
+
+    class RenderManager {
+        +Render(frame,dirty)
+    }
+
+    class RenderUtils {
+        +DrawBorder()
+        +DrawTextParser()
+        +SetColor()
+        +WrapText()
+        +HideCursor()
+    }
+
+    class MenuRenderer {
+        +BuildMenuText()
+        +DrawMenuList()
+    }
+
+    class MenuManager {
+        +HandleMenuPage(state,frame,dirty)
+        +HandleCalculatorPage(state,frame,dirty)
+        +HandleSettingsPage(state,frame,dirty)
+    }
+
+    class Menu {
+        +MenuMain()
+    }
+
+    %% UI Bezüge
+    Menu --> MenuManager
+    Menu --> RenderManager
+    Menu --> UiState
+    MenuManager --> UiFrameState
+    MenuManager --> DirtyFlags
+    MenuManager --> CalculatorAPI
+    MenuManager --> Visualizer
+    MenuManager --> InputHandler
+
+    RenderManager --> UiConfig
+    RenderManager --> UiFrameState
+    RenderManager --> DirtyFlags
+    RenderManager --> RenderUtils
+
+    InputHandler --> UiState
+```
+
+
 # Code Erklärung
-
-
-
-
 ## 1. Gesamtüberblick des Projekts
 
 Das Projekt ist ein **wissenschaftlicher Konsolen-Taschenrechner für Windows**, der:
